@@ -19,11 +19,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions-rust-lang/setup-rust-toolchain@v1
       - run: cargo install cargo-edit --version 0.13.13
+      # Ensure Cargo.lock is up to date before modifying versions
+      - run: cargo check --locked
       - name: Update limitador crate version
-        working-directory: limitador
-        run: cargo set-version ${{ inputs.limitadorVersion }}
+        run: cargo set-version -p limitador ${{ inputs.limitadorVersion }}
       - name: Verify limitador crate version
-        working-directory: limitador
         run: |
           ACTUAL=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="limitador") | .version')
           if [ "$ACTUAL" != "${{ inputs.limitadorVersion }}" ]; then
@@ -32,10 +32,8 @@ jobs:
           fi
           echo "limitador version set to $ACTUAL"
       - name: Update limitador server crate version
-        working-directory: limitador-server
-        run: cargo set-version ${{ inputs.limitadorServerVersion }}
+        run: cargo set-version -p limitador-server ${{ inputs.limitadorServerVersion }}
       - name: Verify limitador server crate version
-        working-directory: limitador-server
         run: |
           ACTUAL=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="limitador-server") | .version')
           if [ "$ACTUAL" != "${{ inputs.limitadorServerVersion }}" ]; then
