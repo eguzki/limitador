@@ -22,7 +22,7 @@ jobs:
       # Ensure Cargo.lock is up to date before modifying versions
       - run: cargo check --locked
       - name: Update limitador crate version
-        run: cargo set-version -p limitador ${{ inputs.limitadorVersion }}
+        run: cargo set-version --offline -p limitador ${{ inputs.limitadorVersion }}
       - name: Verify limitador crate version
         run: |
           ACTUAL=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="limitador") | .version')
@@ -32,7 +32,7 @@ jobs:
           fi
           echo "limitador version set to $ACTUAL"
       - name: Update limitador server crate version
-        run: cargo set-version -p limitador-server ${{ inputs.limitadorServerVersion }}
+        run: cargo set-version --offline -p limitador-server ${{ inputs.limitadorServerVersion }}
       - name: Verify limitador server crate version
         run: |
           ACTUAL=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="limitador-server") | .version')
