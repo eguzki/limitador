@@ -1,0 +1,45 @@
+---
+name: Cargo set version
+
+on:
+  workflow_dispatch:
+    inputs:
+      limitadorVersion:
+        description: 'Limitador crate version (e.g. 0.7.0)'
+        required: true
+      limitadorServerVersion:
+        description: 'Limitador server crate version (e.g. 1.5.0)'
+        required: true
+
+jobs:
+  set-version:
+    name: Cargo set version job
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - run: cargo install cargo-edit --version 0.13.13
+      - name: Update limitador crate version
+        working-directory: limitador
+        run: cargo set-version ${{ inputs.limitadorVersion }}
+      - name: Verify limitador crate version
+        working-directory: limitador
+        run: |
+          ACTUAL=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="limitador") | .version')
+          if [ "$ACTUAL" != "${{ inputs.limitadorVersion }}" ]; then
+            echo "::error::Expected limitador version ${{ inputs.limitadorVersion }}, got $ACTUAL"
+            exit 1
+          fi
+          echo "limitador version set to $ACTUAL"
+      - name: Update limitador server crate version
+        working-directory: limitador-server
+        run: cargo set-version ${{ inputs.limitadorServerVersion }}
+      - name: Verify limitador server crate version
+        working-directory: limitador-server
+        run: |
+          ACTUAL=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="limitador-server") | .version')
+          if [ "$ACTUAL" != "${{ inputs.limitadorServerVersion }}" ]; then
+            echo "::error::Expected limitador-server version ${{ inputs.limitadorServerVersion }}, got $ACTUAL"
+            exit 1
+          fi
+          echo "limitador-server version set to $ACTUAL"
